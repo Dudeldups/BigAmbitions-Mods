@@ -1,0 +1,160 @@
+{
+  "version": 1,
+  "blendSha256": "62f802f56a4418f8ea270cb3050c514f7e3269623e47a8aa82340ab91ac52b7e",
+  "productionGlbSha256": "b848384ba72f5a003017436d0f98a05ddbe6dcb3f00458876735d60fa9611922",
+  "overlays": [
+    {
+      "objectName": "RRLight_DRL_FL",
+      "sourceObjectName": "r:HeadLightL6_Mesh_024_M_LightBucket_Max_003_glass_N_0",
+      "groupName": "DRL_FL",
+      "sourceVertexCount": 411,
+      "sourcePolygonCount": 377,
+      "overlayVertexCount": 212,
+      "overlayFaceCount": 173
+    },
+    {
+      "objectName": "RRLight_Indicator_FL",
+      "sourceObjectName": "r:HeadLightL6_Mesh_024_M_LightBucket_Max_003_glass_N_0",
+      "groupName": "Indicator_FL",
+      "sourceVertexCount": 411,
+      "sourcePolygonCount": 377,
+      "overlayVertexCount": 49,
+      "overlayFaceCount": 45
+    },
+    {
+      "objectName": "RRLight_Headlights_FL",
+      "sourceObjectName": "r:HeadLightL6_Mesh_024_M_LightBucket_Max_003_glass_N_0",
+      "groupName": "Headlights_FL",
+      "sourceVertexCount": 411,
+      "sourcePolygonCount": 377,
+      "overlayVertexCount": 21,
+      "overlayFaceCount": 30
+    },
+    {
+      "objectName": "RRLight_DRL_FR",
+      "sourceObjectName": "r:HeadLightR6_Mesh_025_M_LightBucket_Max_005_glass_N_0",
+      "groupName": "DRL_FR",
+      "sourceVertexCount": 411,
+      "sourcePolygonCount": 377,
+      "overlayVertexCount": 251,
+      "overlayFaceCount": 204
+    },
+    {
+      "objectName": "RRLight_Headlights_FR",
+      "sourceObjectName": "r:HeadLightR6_Mesh_025_M_LightBucket_Max_005_glass_N_0",
+      "groupName": "Headlights_FR",
+      "sourceVertexCount": 411,
+      "sourcePolygonCount": 377,
+      "overlayVertexCount": 21,
+      "overlayFaceCount": 30
+    },
+    {
+      "objectName": "RRLight_Indicator_FR",
+      "sourceObjectName": "r:HeadLightR6_Mesh_025_M_LightBucket_Max_005_glass_N_0",
+      "groupName": "Indicator_FR",
+      "sourceVertexCount": 411,
+      "sourcePolygonCount": 377,
+      "overlayVertexCount": 67,
+      "overlayFaceCount": 60
+    },
+    {
+      "objectName": "RRLight_Indicator_Mirror_Left",
+      "sourceObjectName": "r:MirrorL6_Mesh_029_M_LightBucket_Max_005_r:M_Glass_WindowFront_Low1_0",
+      "groupName": "Indicator_Mirror_Left",
+      "sourceVertexCount": 43,
+      "sourcePolygonCount": 56,
+      "overlayVertexCount": 43,
+      "overlayFaceCount": 56
+    },
+    {
+      "objectName": "RRLight_Indicator_Mirror_Right",
+      "sourceObjectName": "r:MirrorR6_Mesh_030_M_LightBucket_Max_008_r:M_Glass_WindowFront_Low1_0",
+      "groupName": "Indicator_Mirror_Right",
+      "sourceVertexCount": 43,
+      "sourcePolygonCount": 56,
+      "overlayVertexCount": 43,
+      "overlayFaceCount": 56
+    },
+    {
+      "objectName": "RRLight_High_Mounted_Brake_Light",
+      "sourceObjectName": "r:Spoiler6_Mesh_033_M_LightBucket_Max_006_r:M_Glass_WindowFront_Low1_0",
+      "groupName": "High_Mounted_Brake_Light",
+      "sourceVertexCount": 46,
+      "sourcePolygonCount": 52,
+      "overlayVertexCount": 46,
+      "overlayFaceCount": 52
+    },
+    {
+      "objectName": "RRLight_Rear_Driving_Light_RL",
+      "sourceObjectName": "r:TailLightL6_Mesh_034_M_LightBucket_Max_007_r:M_LightGlassNormal_Red_Low1_0",
+      "groupName": "Rear_Driving_Light_RL",
+      "sourceVertexCount": 680,
+      "sourcePolygonCount": 548,
+      "overlayVertexCount": 149,
+      "overlayFaceCount": 127
+    },
+    {
+      "objectName": "RRLight_Brake_RL",
+      "sourceObjectName": "r:TailLightL6_Mesh_034_M_LightBucket_Max_007_r:M_LightGlassNormal_Red_Low1_0",
+      "groupName": "Brake_RL",
+      "sourceVertexCount": 680,
+      "sourcePolygonCount": 548,
+      "overlayVertexCount": 467,
+      "overlayFaceCount": 365
+    },
+    {
+      "objectName": "RRLight_Reverse_RL",
+      "sourceObjectName": "r:TailLightL6_Mesh_034_M_LightBucket_Max_009_glass_N_0",
+      "groupName": "Reverse_RL",
+      "sourceVertexCount": 508,
+      "sourcePolygonCount": 435,
+      "overlayVertexCount": 67,
+      "overlayFaceCount": 68
+    },
+    {
+      "objectName": "RRLight_Indicator_RL",
+      "sourceObjectName": "r:TailLightL6_Mesh_034_M_LightBucket_Max_009_glass_N_0",
+      "groupName": "Indicator_RL",
+      "sourceVertexCount": 508,
+      "sourcePolygonCount": 435,
+      "overlayVertexCount": 207,
+      "overlayFaceCount": 200
+    },
+    {
+      "objectName": "RRLight_Rear_Driving_Light_RR",
+      "sourceObjectName": "r:TailLightR6_Mesh_035_M_LightBucket_Max_008_r:M_LightGlassNormal_Red_Low1_0",
+      "groupName": "Rear_Driving_Light_RR",
+      "sourceVertexCount": 682,
+      "sourcePolygonCount": 548,
+      "overlayVertexCount": 149,
+      "overlayFaceCount": 127
+    },
+    {
+      "objectName": "RRLight_Brake_RR",
+      "sourceObjectName": "r:TailLightR6_Mesh_035_M_LightBucket_Max_008_r:M_LightGlassNormal_Red_Low1_0",
+      "groupName": "Brake_RR",
+      "sourceVertexCount": 682,
+      "sourcePolygonCount": 548,
+      "overlayVertexCount": 467,
+      "overlayFaceCount": 365
+    },
+    {
+      "objectName": "RRLight_Indicator_RR",
+      "sourceObjectName": "r:TailLightR6_Mesh_035_M_LightBucket_Max_009_glass_N_0",
+      "groupName": "Indicator_RR",
+      "sourceVertexCount": 508,
+      "sourcePolygonCount": 435,
+      "overlayVertexCount": 210,
+      "overlayFaceCount": 201
+    },
+    {
+      "objectName": "RRLight_Reverse_RR",
+      "sourceObjectName": "r:TailLightR6_Mesh_035_M_LightBucket_Max_009_glass_N_0",
+      "groupName": "Reverse_RR",
+      "sourceVertexCount": 508,
+      "sourcePolygonCount": 435,
+      "overlayVertexCount": 301,
+      "overlayFaceCount": 235
+    }
+  ]
+}

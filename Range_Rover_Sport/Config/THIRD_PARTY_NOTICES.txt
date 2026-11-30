@@ -1,0 +1,8 @@
+Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)
+
+License text: https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
+License deed: https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+The source model credits Ddiaz Design and identifies this license in its embedded GLB metadata. Keep attribution and license information with any redistributed model adaptation. Commercial use is not permitted by this license.
+
+Crash sound effects: seven original collision clips copied from the SDK Example-Vehicle mod. Original source: Hovgaard Games BigAmbitionsModdingSDK, repository MIT license (SDK_LICENSE.txt). The native NWH crash component plays these spatially; Crash07 is also used as the total-loss cue.
