@@ -690,7 +690,7 @@ namespace CameraTools
 
             var sensitivity = (settings?.FirstPersonMouseSensitivity ?? 5) * FirstPersonLookSensitivityMultiplier;
             firstPersonLookPitch = Mathf.Clamp(
-                firstPersonLookPitch - Input.GetAxis("Mouse Y") * PitchStepPerMousePixel * sensitivity,
+                firstPersonLookPitch - Input.GetAxis("Mouse Y") * (settings?.InvertFirstPersonY == true ? -1f : 1f) * PitchStepPerMousePixel * sensitivity,
                 -FirstPersonLookPitchLimit,
                 FirstPersonLookPitchLimit);
 
@@ -699,6 +699,7 @@ namespace CameraTools
                 var mouseX = Input.GetAxis("Mouse X");
                 pedestrianCamera.angle +=
                     (PedestrianCam.invertRotation ? mouseX : -mouseX) *
+                    (settings?.InvertFirstPersonX == true ? -1f : 1f) *
                     pedestrianCamera.mouseSensitivity * sensitivity;
             }
         }
@@ -797,7 +798,7 @@ namespace CameraTools
                 firstPersonMouseCaptureCamera == lastUncapturedFirstPersonCamera
                     ? lastUncapturedFirstPersonAngle
                     : firstPersonMouseCaptureCamera != null ? firstPersonMouseCaptureCamera.angle : 0f;
-            LogCameraModes($"FP mouse look captured, sensitivity={settings?.FirstPersonMouseSensitivity ?? 5}, initialMouseDeltaSuppressed=true");
+            LogCameraModes($"FP mouse look captured, sensitivity={settings?.FirstPersonMouseSensitivity ?? 5}, invertX={settings?.InvertFirstPersonX}, invertY={settings?.InvertFirstPersonY}, gameInvertRotation={PedestrianCam.invertRotation}, initialMouseDeltaSuppressed=true");
         }
 
         private void RestoreFirstPersonMouseCapture()

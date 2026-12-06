@@ -24,6 +24,10 @@ namespace CameraTools
 
         public bool ShowModeHints { get; set; } = true;
 
+        public bool InvertFirstPersonX { get; set; } = false;
+
+        public bool InvertFirstPersonY { get; set; } = false;
+
         public int FirstPersonMouseSensitivity { get; set; } = 5;
 
         public int FreeCameraMouseSensitivity { get; set; } = 5;

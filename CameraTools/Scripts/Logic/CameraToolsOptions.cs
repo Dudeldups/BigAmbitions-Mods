@@ -17,6 +17,8 @@ namespace CameraTools
         private const string FirstPersonKey = "camera_tools_first_person_zoom";
         private const string ShowModeHintsKey = "camera_tools_show_control_hints";
         private const string FreeCameraHotkeyKey = "camera_tools_free_camera_hotkey";
+        private const string FirstPersonInvertXKey = "camera_tools_first_person_invert_x";
+        private const string FirstPersonInvertYKey = "camera_tools_first_person_invert_y";
         private const string FirstPersonSensitivityKey = "camera_tools_first_person_mouse_sensitivity";
         private const string FreeCameraSensitivityKey = "camera_tools_free_camera_mouse_sensitivity";
         // Preserve the original preference key so existing enabled settings migrate automatically.
@@ -72,16 +74,20 @@ namespace CameraTools
         };
 
         private ModContext? context;
+        private CameraToolsSettings? settings;
         private string? registeredModId;
 
         public void Initialize(ModContext modContext, CameraToolsSettings settings)
         {
             context = modContext;
+            this.settings = settings;
             settings.HideMapMarkersWithUi = LoadSavedHideMapMarkersValue(modContext.ModId, settings.HideMapMarkersWithUi);
             settings.DisableCityFog = LoadSavedDisableCityFogValue(modContext.ModId, settings.DisableCityFog);
             settings.FollowPlayerOnFoot = LoadSavedBool(modContext.ModId, FollowPlayerKey, settings.FollowPlayerOnFoot);
             settings.EnableFirstPersonZoom = LoadSavedBool(modContext.ModId, FirstPersonKey, settings.EnableFirstPersonZoom);
             settings.ShowModeHints = LoadSavedBool(modContext.ModId, ShowModeHintsKey, settings.ShowModeHints);
+            settings.InvertFirstPersonX = LoadSavedBool(modContext.ModId, FirstPersonInvertXKey, settings.InvertFirstPersonX);
+            settings.InvertFirstPersonY = LoadSavedBool(modContext.ModId, FirstPersonInvertYKey, settings.InvertFirstPersonY);
             settings.FirstPersonMouseSensitivity = LoadSavedSlider(modContext.ModId, FirstPersonSensitivityKey, settings.FirstPersonMouseSensitivity);
             settings.FreeCameraMouseSensitivity = LoadSavedSlider(modContext.ModId, FreeCameraSensitivityKey, settings.FreeCameraMouseSensitivity);
             settings.VehicleCameraHeightCm = UnityEngine.Mathf.Clamp(
@@ -168,6 +174,20 @@ namespace CameraTools
                                 settings.EnableFirstPersonZoom = value;
                                 SaveInt(modContext.ModId, FirstPersonKey, value ? 1 : 0);
                             })
+                        .AddToggle(FirstPersonInvertXKey, "cameratools_fp_invert_x_label",
+                            settings.InvertFirstPersonX,
+                            value =>
+                            {
+                                settings.InvertFirstPersonX = value;
+                                SaveInt(modContext.ModId, FirstPersonInvertXKey, value ? 1 : 0);
+                            })
+                        .AddToggle(FirstPersonInvertYKey, "cameratools_fp_invert_y_label",
+                            settings.InvertFirstPersonY,
+                            value =>
+                            {
+                                settings.InvertFirstPersonY = value;
+                                SaveInt(modContext.ModId, FirstPersonInvertYKey, value ? 1 : 0);
+                            })
                         .AddToggle(ShowModeHintsKey, "cameratools_show_mode_hints_label",
                             settings.ShowModeHints,
                             value =>
@@ -185,7 +205,7 @@ namespace CameraTools
             }
             catch (System.Exception exception)
             {
-                LogOptionsDebug(modContext, $"CameraTools: failed to build/register options. {exception}");
+                modContext.Logger.Warn($"CameraTools: failed to build/register options. {exception}");
                 throw;
             }
         }
@@ -204,6 +224,7 @@ namespace CameraTools
             registeredModId = null;
             LogOptionsDebug(context, "CameraTools: options unregistered.");
             context = null;
+            settings = null;
         }
 
         private static int GetHotkeyIndex(UnityEngine.KeyCode keyCode)
@@ -249,9 +270,10 @@ namespace CameraTools
             UnityEngine.PlayerPrefs.Save();
         }
 
-        private static void LogOptionsDebug(ModContext modContext, string message)
+        private void LogOptionsDebug(ModContext modContext, string message)
         {
-            modContext.Logger.Info(message);
+            if (settings?.EnableCameraToolsDebug == true)
+                modContext.Logger.Info(message);
         }
 
         private static string GetSavedHideMapMarkersKey(string modId)

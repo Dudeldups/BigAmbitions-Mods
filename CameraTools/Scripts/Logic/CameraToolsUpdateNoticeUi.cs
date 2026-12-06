@@ -8,7 +8,7 @@ namespace CameraTools
     // Keeps the acknowledged update notice and shares its rounded style with mode hints.
     internal sealed class CameraToolsUpdateNoticeUi
     {
-        private const int CurrentNoticeVersion = 7;
+        private const int CurrentNoticeVersion = 8;
         private const string SeenVersionPreference = "camera_tools_update_notice_seen_version";
         private const int UpdateWindowId = 348723;
         private const float UpdateWindowWidth = 540f;
@@ -144,7 +144,7 @@ namespace CameraTools
             if (width <= 0f || availableHeight <= 0f)
                 return;
 
-            var body = Localize("cameratools_update_notification");
+            var body = Localize("cameratools_update_notification_axes");
             var measuredBodyHeight = bodyStyle!.CalcHeight(new GUIContent(body), width - 44f);
             var height = Mathf.Min(Mathf.Max(UpdateWindowMinimumHeight, measuredBodyHeight + 150f), availableHeight);
             updateWindowRect = new Rect((Screen.width - width) * 0.5f,

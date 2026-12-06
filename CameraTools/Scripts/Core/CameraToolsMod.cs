@@ -52,7 +52,8 @@ namespace CameraTools
 
         private static void LogLoadDebug(ModContext context, string message)
         {
-            context.Logger.Info(message);
+            if (SharedSettings.EnableCameraToolsDebug)
+                context.Logger.Info(message);
         }
     }
 }
