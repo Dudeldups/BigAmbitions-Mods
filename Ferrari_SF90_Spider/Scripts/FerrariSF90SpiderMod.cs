@@ -32,6 +32,15 @@ public sealed class FerrariSF90SpiderMod : IModBigAmbitions
 
     public Task OnLoadAsync(ModContext context)
     {
+        var wheelMarker = System.IO.Path.Combine(UnityEngine.Application.persistentDataPath,
+            "ModsLocal", "Ferrari_SF90_Spider", "Config", "wheel-parking-diagnostics.enabled");
+        if (System.IO.File.Exists(wheelMarker))
+        {
+            FerrariSF90SpiderDiagnostics.DebugEnabled = true;
+            FerrariSF90SpiderDiagnostics.WheelParkingDebugEnabled = true;
+            context.Logger.Info("FerrariSF90Spider wheel-parking diagnostics enabled.");
+        }
+
         var bundle = AssetService.GetBundle(context.ModId, BundleKey);
         if (bundle == null)
         {
@@ -259,6 +268,7 @@ internal static class FerrariSF90SpiderDiagnostics
     // logging quiet while warnings and errors remain available for failures.
     internal static bool DebugEnabled { get; set; } = false;
     internal static bool AutoParkingDebugEnabled { get; set; } = false;
+    internal static bool WheelParkingDebugEnabled { get; set; } = false;
 
     internal static void AutoParkingInfo(ModContext? context, string message)
     {

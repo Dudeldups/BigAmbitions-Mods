@@ -363,6 +363,7 @@ public sealed class FerrariSF90SpiderRuntime : MonoBehaviour
 
     private void HandleVehicleEntered(VehicleController vehicle)
     {
+        LogWheelSnapshot(vehicle, "vehicle-enter-before-configure");
         if (IsTargetVehicle(vehicle) && !TryConfigureVehicle(vehicle))
             ScheduleInitialization("vehicle-entered-fallback");
         vehicle?.GetComponent<FerrariSF90SpiderGlassController>()
@@ -371,11 +372,13 @@ public sealed class FerrariSF90SpiderRuntime : MonoBehaviour
             return;
         vehicle.GetComponent<FerrariSF90SpiderPaintController>()
             ?.RestoreAfterVehicleEntered();
+        LogWheelSnapshot(vehicle, "vehicle-enter-after-configure");
         ScheduleEnteredVehicleActivation(vehicle);
     }
 
     private void HandleVehicleExited(VehicleController vehicle)
     {
+        LogWheelSnapshot(vehicle, "vehicle-exit");
         if (!IsTargetVehicle(vehicle))
             return;
         if (exitedPlayerRecoveryCoroutine != null)
@@ -612,6 +615,13 @@ public sealed class FerrariSF90SpiderRuntime : MonoBehaviour
     {
         if (address == null)
             return;
+        if (string.Equals(BuildingHelper.GetBuilding(address)?.BuildingType,
+                "ba:buildingtype_warehouse", StringComparison.Ordinal))
+        {
+            LogAllWheelSnapshots("warehouse-enter");
+            if (FerrariSF90SpiderDiagnostics.DebugEnabled && FerrariSF90SpiderDiagnostics.WheelParkingDebugEnabled)
+                StartCoroutine(LogWheelSnapshotAfterTransition("warehouse-enter"));
+        }
         var registration = BuildingHelper.GetBuildingRegistration(address);
         if (!dealerReady &&
             !BusinessLayoutSetHelper.loadingLayouts &&
@@ -630,6 +640,9 @@ public sealed class FerrariSF90SpiderRuntime : MonoBehaviour
             return;
         }
 
+        LogAllWheelSnapshots("warehouse-exit");
+        if (FerrariSF90SpiderDiagnostics.DebugEnabled && FerrariSF90SpiderDiagnostics.WheelParkingDebugEnabled)
+            StartCoroutine(LogWheelSnapshotAfterTransition("warehouse-exit"));
         var vehicle = VehicleHelper.GetCurrentVehicleBase();
         if (vehicle == null || !vehicle.controlledByPlayer || !IsTargetVehicle(vehicle))
         {
@@ -826,6 +839,7 @@ public sealed class FerrariSF90SpiderRuntime : MonoBehaviour
             if (privateDriverRegistrationAllowed && !privateDriverReady)
                 EnsurePrivateDriverSupport(source);
             ConfigureExistingVehicles(out var matchedCount);
+            if (attempt == 1) LogAllWheelSnapshots("lifecycle:" + source);
             maximumMatchedCount = Math.Max(maximumMatchedCount, matchedCount);
 
             var servicesReady = dealerReady && privateDriverPoolReady &&
@@ -1016,6 +1030,74 @@ public sealed class FerrariSF90SpiderRuntime : MonoBehaviour
         var typeField = FindField(candidate.GetType(), "sleepEnvironmentType");
         var typeValue = typeField?.GetValue(candidate);
         return typeValue != null && Convert.ToInt32(typeValue) == 1;
+    }
+
+    private IEnumerator LogWheelSnapshotAfterTransition(string stage)
+    {
+        yield return null;
+        yield return new WaitForEndOfFrame();
+        LogAllWheelSnapshots(stage + ":end-of-frame");
+    }
+
+    private void LogAllWheelSnapshots(string stage)
+    {
+        if (!FerrariSF90SpiderDiagnostics.DebugEnabled ||
+            !FerrariSF90SpiderDiagnostics.WheelParkingDebugEnabled)
+            return;
+        var vehicles = VehicleHelper.AllPlayerVehicles;
+        if (vehicles == null)
+        {
+            context?.Logger.Info($"FerrariSF90Spider wheel-parking stage={stage} vehicle-list=null");
+            return;
+        }
+        var count = 0;
+        foreach (var vehicle in vehicles)
+        {
+            if (!IsTargetVehicle(vehicle)) continue;
+            count++;
+            LogWheelSnapshot(vehicle, stage);
+        }
+        context?.Logger.Info($"FerrariSF90Spider wheel-parking stage={stage} target-count={count}");
+    }
+
+    private void LogWheelSnapshot(VehicleController? vehicle, string stage)
+    {
+        if (!FerrariSF90SpiderDiagnostics.DebugEnabled ||
+            !FerrariSF90SpiderDiagnostics.WheelParkingDebugEnabled ||
+            vehicle == null || !IsTargetVehicle(vehicle))
+            return;
+        try
+        {
+            var root = vehicle.transform;
+            var body = vehicle.GetComponent<Rigidbody>() ?? vehicle.GetComponentInParent<Rigidbody>();
+            var wheels = vehicle.GetComponentsInChildren<NWH.WheelController3D.WheelController>(true);
+            context?.Logger.Info($"FerrariSF90Spider wheel-parking stage={stage} frame={Time.frameCount} " +
+                $"vehicle={vehicle.GetInstanceID()} name='{vehicle.name}' active={vehicle.gameObject.activeInHierarchy} " +
+                $"controlled={vehicle.controlledByPlayer} configured={configuredVehicleIds.Contains(vehicle.GetInstanceID())} " +
+                $"position={root.position.ToString("F3")} rotation={root.eulerAngles.ToString("F3")} " +
+                $"scale={root.lossyScale.ToString("F3")} parent='{root.parent?.name ?? "<none>"}' " +
+                $"kinematic={body?.isKinematic} sleeping={body?.IsSleeping()} wheels={wheels.Length}");
+            foreach (var wheel in wheels)
+            {
+                if (wheel == null || wheel.wheel == null) continue;
+                var visual = wheel.wheel.visual != null ? wheel.wheel.visual.transform : null;
+                var cached = wheel.wheel.visualTransform;
+                var relative = visual != null ? root.InverseTransformPoint(visual.position).ToString("F3") : "<none>";
+                var offset = visual != null ? (visual.position - wheel.transform.position).ToString("F3") : "<none>";
+                context?.Logger.Info($"FerrariSF90Spider wheel-parking stage={stage} vehicle={vehicle.GetInstanceID()} " +
+                    $"wheel='{wheel.name}' enabled={wheel.enabled} active={wheel.gameObject.activeInHierarchy} " +
+                    $"anchorLocal={wheel.transform.localPosition.ToString("F3")} anchorWorld={wheel.transform.position.ToString("F3")} " +
+                    $"visual='{visual?.name ?? "<none>"}' parent='{visual?.parent?.name ?? "<none>"}' " +
+                    $"visualActive={visual?.gameObject.activeInHierarchy} visualLocal={visual?.localPosition.ToString("F3") ?? "<none>"} " +
+                    $"visualWorld={visual?.position.ToString("F3") ?? "<none>"} visualVehicle={relative} offsetWorld={offset} " +
+                    $"visualScale={visual?.lossyScale.ToString("F3") ?? "<none>"} cached='{cached?.name ?? "<none>"}' " +
+                    $"cachedMatches={cached == visual} spring={wheel.spring?.length} maxSpring={wheel.spring?.maxLength}");
+            }
+        }
+        catch (Exception exception)
+        {
+            context?.Logger.Warn($"FerrariSF90Spider wheel-parking snapshot failed stage={stage}: {exception}");
+        }
     }
 
     private void ConfigureExistingVehicles(out int matchedCount)
@@ -1286,7 +1368,7 @@ public sealed class FerrariSF90SpiderRuntime : MonoBehaviour
         }
     }
 
-    private static int ConfigureWheelPlacements(GameObject root)
+    private int ConfigureWheelPlacements(GameObject root)
     {
         var configured = 0;
         foreach (var pair in WheelPlacementOverrides)
@@ -1296,7 +1378,27 @@ public sealed class FerrariSF90SpiderRuntime : MonoBehaviour
                 if (!string.Equals(transform.name, pair.Key, StringComparison.Ordinal))
                     continue;
 
-                transform.localPosition = pair.Value;
+                // NWH reparents the rolling visual beneath its controller and
+                // owns the suspension pose. Its local coordinates are no longer
+                // vehicle-relative, so do not overwrite that native pose.
+                var wheelController = transform.parent != null
+                    ? transform.parent.GetComponent<NWH.WheelController3D.WheelController>()
+                    : null;
+                if (wheelController != null && wheelController.wheel != null &&
+                    wheelController.wheel.visual == transform.gameObject)
+                {
+                    if (FerrariSF90SpiderDiagnostics.DebugEnabled &&
+                        FerrariSF90SpiderDiagnostics.WheelParkingDebugEnabled)
+                        context?.Logger.Info($"FerrariSF90Spider wheel-parking placement: " +
+                            $"preserved native pose visual='{transform.name}' parent='{wheelController.name}' " +
+                            $"local={transform.localPosition.ToString("F3")}.");
+                }
+                else
+                {
+                    // The authored overrides are expressed in vehicle space.
+                    // Convert through world space for any intermediate parent.
+                    transform.position = root.transform.TransformPoint(pair.Value);
+                }
                 configured++;
                 break;
             }
