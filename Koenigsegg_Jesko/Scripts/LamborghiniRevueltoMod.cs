@@ -36,6 +36,15 @@ public sealed class KoenigseggJeskoMod : IModBigAmbitions
         KoenigseggJeskoDiagnostics.LoadCollisionSetting(context);
         KoenigseggJeskoDiagnostics.LoadNpcColorSetting(context);
         KoenigseggJeskoDiagnostics.LoadPerformanceSetting(context);
+        KoenigseggJeskoDiagnostics.WheelParkingDebugEnabled = false;
+        var wheelMarker = Path.Combine(UnityEngine.Application.persistentDataPath,
+            "ModsLocal", "Koenigsegg_Jesko", "Config", "wheel-parking-diagnostics.enabled");
+        if (File.Exists(wheelMarker))
+        {
+            KoenigseggJeskoDiagnostics.DebugEnabled = true;
+            KoenigseggJeskoDiagnostics.WheelParkingDebugEnabled = true;
+            context.Logger.Info("KoenigseggJesko wheel-parking diagnostics enabled.");
+        }
         var loadStartedAt = System.Diagnostics.Stopwatch.GetTimestamp();
         var bundle = AssetService.GetBundle(context.ModId, BundleKey);
         if (bundle == null)
@@ -106,6 +115,7 @@ internal static class KoenigseggJeskoDiagnostics
     // logging quiet while warnings and errors remain available for failures.
     internal static bool DebugEnabled { get; set; } = false;
     internal static bool AutoParkingDebugEnabled { get; set; } = false;
+    internal static bool WheelParkingDebugEnabled { get; set; } = false;
 
     internal static void AutoParkingInfo(ModContext? context, string message)
     {

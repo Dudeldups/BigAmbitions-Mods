@@ -1378,7 +1378,7 @@ public sealed class KoenigseggJeskoRuntime : MonoBehaviour
         }
     }
 
-    private static int ConfigureWheelPlacements(GameObject root)
+    private int ConfigureWheelPlacements(GameObject root)
     {
         var configured = 0;
         foreach (var pair in WheelPlacementOverrides)
@@ -1388,7 +1388,21 @@ public sealed class KoenigseggJeskoRuntime : MonoBehaviour
                 if (!string.Equals(transform.name, pair.Key, StringComparison.Ordinal))
                     continue;
 
-                transform.localPosition = pair.Value;
+                // Native NWH owns the pose once the rolling visual is under its controller.
+                var wheelController = transform.parent != null
+                    ? transform.parent.GetComponent<NWH.WheelController3D.WheelController>()
+                    : null;
+                var nativeVisual = wheelController != null && wheelController.wheel != null &&
+                                   wheelController.wheel.visual == transform.gameObject;
+                var before = transform.localPosition;
+                if (!nativeVisual)
+                    transform.position = root.transform.TransformPoint(pair.Value);
+                if (KoenigseggJeskoDiagnostics.DebugEnabled && KoenigseggJeskoDiagnostics.WheelParkingDebugEnabled)
+                    context?.Logger.Info($"KoenigseggJesko wheel-parking placement vehicle={root.GetInstanceID()} " +
+                        $"part='{transform.name}' parent='{transform.parent?.name ?? "<none>"}' nativeVisual={nativeVisual} " +
+                        $"beforeLocal={before.ToString("F3")} afterLocal={transform.localPosition.ToString("F3")} " +
+                        $"vehiclePosition={root.transform.InverseTransformPoint(transform.position).ToString("F3")} " +
+                        $"target={pair.Value.ToString("F3")}.");
                 configured++;
                 break;
             }
