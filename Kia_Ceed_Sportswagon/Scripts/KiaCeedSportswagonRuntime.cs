@@ -1148,7 +1148,7 @@ public sealed class KiaCeedSportswagonRuntime : MonoBehaviour
             }
 
             ConfigureMassProperties(vehicle.gameObject);
-            ConfigureWheelControllers(vehicle.gameObject);
+            ConfigureWheelControllers(vehicle.gameObject, context);
             ConfigureFrontBodyPitch(vehicle.gameObject);
             var contactMaterialOwner =
                 vehicle.GetComponent<KiaCeedSportswagonContactMaterialOwner>();
@@ -1261,7 +1261,7 @@ public sealed class KiaCeedSportswagonRuntime : MonoBehaviour
         }
     }
 
-    private static void ConfigureWheelControllers(GameObject root)
+    private static void ConfigureWheelControllers(GameObject root, ModContext? context)
     {
         var transforms = root.GetComponentsInChildren<Transform>(true);
         Transform? rearLeft = null;
@@ -1297,7 +1297,23 @@ public sealed class KiaCeedSportswagonRuntime : MonoBehaviour
         foreach (var transform in transforms)
         {
             if (TryGetKiaWheelPosition(transform.name, out var targetPosition))
-                transform.localPosition = targetPosition;
+            {
+                // Native NWH owns the pose once the rolling visual is under its controller.
+                var wheelController = transform.parent != null
+                    ? transform.parent.GetComponent<NWH.WheelController3D.WheelController>()
+                    : null;
+                var nativeVisual = wheelController != null && wheelController.wheel != null &&
+                                   wheelController.wheel.visual == transform.gameObject;
+                var before = transform.localPosition;
+                if (!nativeVisual)
+                    transform.position = root.transform.TransformPoint(targetPosition);
+                if (KiaCeedSportswagonDiagnostics.DebugEnabled && KiaCeedSportswagonDiagnostics.WheelParkingDebugEnabled)
+                    context?.Logger.Info($"KiaCeedSportswagon wheel-parking placement vehicle={root.GetInstanceID()} " +
+                        $"part='{transform.name}' parent='{transform.parent?.name ?? "<none>"}' nativeVisual={nativeVisual} " +
+                        $"beforeLocal={before.ToString("F3")} afterLocal={transform.localPosition.ToString("F3")} " +
+                        $"vehiclePosition={root.transform.InverseTransformPoint(transform.position).ToString("F3")} " +
+                        $"target={targetPosition.ToString("F3")}.");
+            }
             if (!transform.name.EndsWith("_WheelController", StringComparison.Ordinal))
                 continue;
 

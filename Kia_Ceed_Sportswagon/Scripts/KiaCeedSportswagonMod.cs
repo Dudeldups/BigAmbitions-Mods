@@ -34,6 +34,7 @@ internal static class KiaCeedSportswagonDiagnostics
     // regression, but are opt-in and require this global flag as well.
     internal static bool DebugEnabled { get; set; } = false;
     internal static bool AutoParkingDebugEnabled { get; set; } = false;
+    internal static bool WheelParkingDebugEnabled { get; set; } = false;
 
     internal static void AutoParkingInfo(ModContext? context, string message)
     {
@@ -148,6 +149,15 @@ public sealed class KiaCeedSportswagonMod : IModBigAmbitions
     public Task OnLoadAsync(ModContext context)
     {
         LoadDiagnosticsConfiguration(context);
+        KiaCeedSportswagonDiagnostics.WheelParkingDebugEnabled = false;
+        var wheelMarker = Path.Combine(UnityEngine.Application.persistentDataPath,
+            "ModsLocal", "Kia_Ceed_Sportswagon", "Config", "wheel-parking-diagnostics.enabled");
+        if (File.Exists(wheelMarker))
+        {
+            KiaCeedSportswagonDiagnostics.DebugEnabled = true;
+            KiaCeedSportswagonDiagnostics.WheelParkingDebugEnabled = true;
+            context.Logger.Info("KiaCeedSportswagon wheel-parking diagnostics enabled.");
+        }
 
         var bundle = AssetService.GetBundle(context.ModId, BundleKey);
         if (bundle == null)
